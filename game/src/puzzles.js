@@ -326,9 +326,14 @@ export function selectItem(game, id) {
 export function requestHint(game) {
   const stage = stageOf(game);
   const list = HINTS[stage];
-  const level = Math.min(game.hintLevel[stage] || 0, list.length - 1);
-  game.hintLevel[stage] = level + 1;
-  game.hintsUsed += 1;
+  const revealed = game.hintLevel[stage] || 0;
+  const level = Math.min(revealed, list.length - 1);
+  // Re-reading the last hint once every level is revealed is free: only a
+  // newly revealed hint counts against the finishing rating.
+  if (revealed < list.length) {
+    game.hintLevel[stage] = revealed + 1;
+    game.hintsUsed += 1;
+  }
   game.lastProgressAt = Date.now();
   sfx.hint();
   say(game, `Hint ${level + 1}/${list.length}: ${list[level]}`, 6.5);
